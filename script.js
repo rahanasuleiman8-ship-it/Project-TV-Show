@@ -81,7 +81,7 @@ async function setup() {
 	try {
 		const shows = await fetchJson(SHOWS_URL);
 		shows.sort((a, b) =>
-			a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+			a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
 		);
 		for (const show of shows) {
 			const option = document.createElement("option");
@@ -260,4 +260,5 @@ function makePageForEpisodes(
 
 	rootElem.append(header, episodesList, createAttributionFooter());
 }
+
 window.onload = setup;
