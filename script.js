@@ -1,4 +1,20 @@
-const EPISODES_API_URL = "https://api.tvmaze.com/shows/82/episodes";
+const SHOWS_URL = "https://api.tvmaze.com/shows";
+const requests = new Map();
+
+function fetchJson(url) {
+	if (!requests.has(url)) {
+		requests.set(
+			url,
+			fetch(url).then((response) => {
+				if (!response.ok) {
+					throw new Error(`HTTP error ${response.status}`);
+				}
+				return response.json();
+			}),
+		);
+	}
+	return requests.get(url);
+}
 
 function renderStatusMessage(rootElem, message, isError = false) {
 	rootElem.replaceChildren();
@@ -13,25 +29,81 @@ function renderStatusMessage(rootElem, message, isError = false) {
 	rootElem.append(status);
 }
 
-async function fetchEpisodes() {
-	const response = await fetch(EPISODES_API_URL);
-	if (!response.ok) {
-		throw new Error(`HTTP error ${response.status}`);
-	}
-	return response.json();
-}
-
 async function setup() {
 	const rootElem = document.getElementById("root");
-	renderStatusMessage(rootElem, "Loading episodes, please wait...");
+	rootElem.replaceChildren();
+
+	const controls = document.createElement("div");
+	controls.className = "episode-controls";
+	const label = document.createElement("label");
+	label.textContent = "Choose a show";
+	const showSelect = document.createElement("select");
+	const placeholder = document.createElement("option");
+	placeholder.value = "";
+	placeholder.textContent = "Choose a show";
+	showSelect.append(placeholder);
+	label.append(showSelect);
+	controls.append(label);
+
+	const statusRoot = document.createElement("div");
+	const episodeRoot = document.createElement("div");
+	rootElem.append(controls, statusRoot, episodeRoot);
+	renderStatusMessage(statusRoot, "Loading shows, please wait...");
+
+	let selection = 0;
+	async function loadSelectedShow() {
+		const currentSelection = ++selection;
+		episodeRoot.replaceChildren();
+		if (!showSelect.value) {
+			renderStatusMessage(statusRoot, "Choose a show to see its episodes.");
+			return;
+		}
+		renderStatusMessage(statusRoot, "Loading episodes, please wait...");
+		try {
+			const episodes = await fetchJson(
+				`${SHOWS_URL}/${showSelect.value}/episodes`,
+			);
+			if (currentSelection !== selection) return;
+			statusRoot.replaceChildren();
+			makePageForEpisodes(episodes, episodeRoot);
+		} catch (error) {
+			if (currentSelection !== selection) return;
+			renderStatusMessage(
+				statusRoot,
+				"Episodes could not be loaded. Please reload the page to try again.",
+				true,
+			);
+		}
+	}
+
+	showSelect.addEventListener("change", loadSelectedShow);
 
 	try {
-		const allEpisodes = await fetchEpisodes();
-		makePageForEpisodes(allEpisodes);
+		const shows = await fetchJson(SHOWS_URL);
+		shows.sort((a, b) =>
+			a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+		);
+		for (const show of shows) {
+			const option = document.createElement("option");
+			option.value = String(show.id);
+			option.textContent = show.name;
+			showSelect.append(option);
+		}
+		if (shows.some((show) => show.id === 82)) {
+			showSelect.value = "82";
+			await loadSelectedShow();
+		} else {
+			renderStatusMessage(
+				statusRoot,
+				shows.length
+					? "Choose a show to see its episodes."
+					: "No shows available.",
+			);
+		}
 	} catch (error) {
 		renderStatusMessage(
-			rootElem,
-			"Sorry, we couldn't load the episodes from TVMaze right now. Please refresh the page and try again.",
+			statusRoot,
+			"Shows could not be loaded. Please reload the page to try again.",
 			true,
 		);
 	}
@@ -108,8 +180,10 @@ function createAttributionFooter() {
 	return footer;
 }
 
-function makePageForEpisodes(episodeList) {
-	const rootElem = document.getElementById("root");
+function makePageForEpisodes(
+	episodeList,
+	rootElem = document.getElementById("root"),
+) {
 	rootElem.replaceChildren();
 
 	const header = document.createElement("header");
