@@ -3,19 +3,35 @@ const requests = new Map();
 
 function fetchJson(url) {
 	if (!requests.has(url)) {
-		requests.set(url, fetch(url).then((response) => {
-			if (!response.ok) {
-				throw new Error(`Request failed with status ${response.status}`);
-			}
-			return response.json();
-		}));
+		requests.set(
+			url,
+			fetch(url).then((response) => {
+				if (!response.ok) {
+					throw new Error(`HTTP error ${response.status}`);
+				}
+				return response.json();
+			}),
+		);
 	}
 	return requests.get(url);
 }
 
+function renderStatusMessage(rootElem, message, isError = false) {
+	rootElem.replaceChildren();
+
+	const status = document.createElement("p");
+	status.className = isError
+		? "status-message error-message"
+		: "status-message loading-message";
+	status.setAttribute("role", isError ? "alert" : "status");
+	status.textContent = message;
+
+	rootElem.append(status);
+}
+
 async function setup() {
-	const root = document.getElementById("root");
-	root.replaceChildren();
+	const rootElem = document.getElementById("root");
+	rootElem.replaceChildren();
 
 	const controls = document.createElement("div");
 	controls.className = "episode-controls";
@@ -29,31 +45,34 @@ async function setup() {
 	label.append(showSelect);
 	controls.append(label);
 
-	const status = document.createElement("p");
-	status.setAttribute("role", "status");
-	status.textContent = "Loading shows, please wait...";
+	const statusRoot = document.createElement("div");
 	const episodeRoot = document.createElement("div");
-	root.append(controls, status, episodeRoot);
+	rootElem.append(controls, statusRoot, episodeRoot);
+	renderStatusMessage(statusRoot, "Loading shows, please wait...");
 
 	let selection = 0;
 	async function loadSelectedShow() {
 		const currentSelection = ++selection;
 		episodeRoot.replaceChildren();
-		status.setAttribute("role", "status");
 		if (!showSelect.value) {
-			status.textContent = "Choose a show to see its episodes.";
+			renderStatusMessage(statusRoot, "Choose a show to see its episodes.");
 			return;
 		}
-		status.textContent = "Loading episodes, please wait...";
+		renderStatusMessage(statusRoot, "Loading episodes, please wait...");
 		try {
-			const episodes = await fetchJson(`${SHOWS_URL}/${showSelect.value}/episodes`);
+			const episodes = await fetchJson(
+				`${SHOWS_URL}/${showSelect.value}/episodes`,
+			);
 			if (currentSelection !== selection) return;
-			status.textContent = "";
+			statusRoot.replaceChildren();
 			makePageForEpisodes(episodes, episodeRoot);
 		} catch (error) {
 			if (currentSelection !== selection) return;
-			status.setAttribute("role", "alert");
-			status.textContent = "Episodes could not be loaded. Please reload the page to try again.";
+			renderStatusMessage(
+				statusRoot,
+				"Episodes could not be loaded. Please reload the page to try again.",
+				true,
+			);
 		}
 	}
 
@@ -61,7 +80,9 @@ async function setup() {
 
 	try {
 		const shows = await fetchJson(SHOWS_URL);
-		shows.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+		shows.sort((a, b) =>
+			a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
+		);
 		for (const show of shows) {
 			const option = document.createElement("option");
 			option.value = String(show.id);
@@ -72,11 +93,19 @@ async function setup() {
 			showSelect.value = "82";
 			await loadSelectedShow();
 		} else {
-			status.textContent = shows.length ? "Choose a show to see its episodes." : "No shows available.";
+			renderStatusMessage(
+				statusRoot,
+				shows.length
+					? "Choose a show to see its episodes."
+					: "No shows available.",
+			);
 		}
 	} catch (error) {
-		status.setAttribute("role", "alert");
-		status.textContent = "Shows could not be loaded. Please reload the page to try again.";
+		renderStatusMessage(
+			statusRoot,
+			"Shows could not be loaded. Please reload the page to try again.",
+			true,
+		);
 	}
 }
 
@@ -97,7 +126,10 @@ function getPlainSummary(summaryHtml) {
 
 function matchesEpisodeSearch(name, summary, searchTerm) {
 	const search = searchTerm.toLowerCase();
-	return name.toLowerCase().includes(search) || summary.toLowerCase().includes(search);
+	return (
+		name.toLowerCase().includes(search) ||
+		summary.toLowerCase().includes(search)
+	);
 }
 
 function createEpisodeCard(episode) {
@@ -148,7 +180,10 @@ function createAttributionFooter() {
 	return footer;
 }
 
-function makePageForEpisodes(episodeList, rootElem) {
+function makePageForEpisodes(
+	episodeList,
+	rootElem = document.getElementById("root"),
+) {
 	rootElem.replaceChildren();
 
 	const header = document.createElement("header");
@@ -199,8 +234,12 @@ function makePageForEpisodes(episodeList, rootElem) {
 
 	function updateSearch() {
 		let matchingCount = 0;
-		for (const { episode, card, summary } of episodes) {
-			const matches = matchesEpisodeSearch(episode.name, summary, searchInput.value);
+		for (const {episode, card, summary} of episodes) {
+			const matches = matchesEpisodeSearch(
+				episode.name,
+				summary,
+				searchInput.value,
+			);
 			card.hidden = !matches;
 			if (matches) matchingCount++;
 		}
@@ -209,7 +248,9 @@ function makePageForEpisodes(episodeList, rootElem) {
 
 	searchInput.addEventListener("input", updateSearch);
 	episodeSelect.addEventListener("change", () => {
-		const selected = episodes.find(({ episode }) => String(episode.id) === episodeSelect.value);
+		const selected = episodes.find(
+			({episode}) => String(episode.id) === episodeSelect.value,
+		);
 		if (!selected) return;
 		searchInput.value = "";
 		updateSearch();
