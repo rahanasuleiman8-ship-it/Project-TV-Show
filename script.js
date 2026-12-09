@@ -122,3 +122,33 @@ function createShowCard(show, plainSummary, onSelectShow) {
 	card.append(summary, metaList);
 	return card;
 }
+
+function createEpisodeCard(episode) {
+	const card = document.createElement("article");
+	card.className = "episode-card";
+
+	const code = formatEpisodeCode(episode.season, episode.number);
+
+	const heading = document.createElement("h2");
+	heading.textContent = `${episode.name} - ${code}`;
+
+	const meta = document.createElement("p");
+	meta.className = "episode-meta";
+	meta.textContent = `Season ${episode.season}, Episode ${episode.number} (${code})`;
+
+	const summary = document.createElement("p");
+	summary.className = "episode-summary";
+	summary.textContent = getPlainSummary(episode.summary);
+
+	card.append(heading, meta);
+
+	if (episode.image && episode.image.medium) {
+		const img = document.createElement("img");
+		img.src = episode.image.medium;
+		img.alt = `${episode.name} (${code})`;
+		card.append(img);
+	}
+
+	card.append(summary);
+	return card;
+}
