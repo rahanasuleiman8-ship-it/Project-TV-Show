@@ -96,3 +96,24 @@ header label,
 .episode-controls label {
 	margin-bottom: 0;
 }
+
+header input[type="search"],
+.episode-controls input,
+.episode-controls select {
+	width: 100%;
+	min-height: 44px;
+	padding: 0.5rem 0.65rem;
+	font: inherit;
+	color: #0f172a;
+	background-color: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+}
+
+.shows-list,
+.episodes-list,
+.episodes-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1rem;
+}
