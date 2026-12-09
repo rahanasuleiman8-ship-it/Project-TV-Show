@@ -152,3 +152,230 @@ function createEpisodeCard(episode) {
 	card.append(summary);
 	return card;
 }
+
+function createAttributionFooter() {
+	const footer = document.createElement("footer");
+	footer.className = "attribution-footer";
+
+	const text = document.createElement("p");
+	text.append("Data originally came from ");
+
+	const link = document.createElement("a");
+	link.href = "https://www.tvmaze.com/";
+	link.textContent = "TVMaze.com";
+	link.target = "_blank";
+	link.rel = "noopener noreferrer";
+
+	text.append(link, ".");
+	footer.append(text);
+	return footer;
+}
+
+async function setup() {
+	const rootElem = document.getElementById("root");
+	rootElem.replaceChildren();
+
+	// Shows view container
+	const showsView = document.createElement("section");
+	showsView.className = "shows-view";
+	showsView.setAttribute("aria-label", "Shows listing");
+
+	const showsHeader = document.createElement("header");
+	const showsTitle = document.createElement("h1");
+	showsTitle.textContent = "TV Shows";
+
+	const showSearchLabel = document.createElement("label");
+	showSearchLabel.textContent = "Search shows";
+	const showSearchInput = document.createElement("input");
+	showSearchInput.type = "search";
+	showSearchLabel.append(showSearchInput);
+
+	const showsCount = document.createElement("p");
+	showsCount.setAttribute("role", "status");
+
+	showsHeader.append(showsTitle, showSearchLabel, showsCount);
+
+	const showsStatusRoot = document.createElement("div");
+	const showsGrid = document.createElement("div");
+	showsGrid.className = "shows-list";
+	showsView.append(showsHeader, showsStatusRoot, showsGrid);
+
+	// Episodes view container
+	const episodesView = document.createElement("section");
+	episodesView.className = "episodes-view";
+	episodesView.setAttribute("aria-label", "Episodes listing");
+	episodesView.hidden = true;
+
+	const episodesHeader = document.createElement("header");
+	const backLink = document.createElement("button");
+	backLink.type = "button";
+	backLink.className = "back-to-shows-link";
+	backLink.textContent = "← Back to all shows";
+
+	const episodesTitle = document.createElement("h1");
+	episodesTitle.textContent = "TV Show Episodes";
+
+	const episodesCount = document.createElement("p");
+	episodesCount.setAttribute("role", "status");
+
+	const episodeControls = document.createElement("div");
+	episodeControls.className = "episode-controls";
+
+	const episodeSearchLabel = document.createElement("label");
+	episodeSearchLabel.textContent = "Search episodes";
+	const episodeSearchInput = document.createElement("input");
+	episodeSearchInput.type = "search";
+	episodeSearchLabel.append(episodeSearchInput);
+
+	const episodeSelectLabel = document.createElement("label");
+	episodeSelectLabel.textContent = "Jump to episode";
+	const episodeSelect = document.createElement("select");
+	const defaultEpisodeOption = document.createElement("option");
+	defaultEpisodeOption.value = "";
+	defaultEpisodeOption.textContent = "Choose an episode";
+	episodeSelect.append(defaultEpisodeOption);
+	episodeSelectLabel.append(episodeSelect);
+
+	episodeControls.append(episodeSearchLabel, episodeSelectLabel);
+	episodesHeader.append(
+		backLink,
+		episodesTitle,
+		episodeControls,
+		episodesCount,
+	);
+
+	const episodesStatusRoot = document.createElement("div");
+	const episodesList = document.createElement("div");
+	episodesList.className = "episodes-list";
+	episodesView.append(episodesHeader, episodesStatusRoot, episodesList);
+
+	rootElem.append(showsView, episodesView, createAttributionFooter());
+
+	let showItems = [];
+	let currentEpisodeItems = [];
+	let activeRequestId = 0;
+	function updateShowSearch() {
+		let matchingCount = 0;
+		for (const item of showItems) {
+			const matches = matchesShowSearch(item, showSearchInput.value);
+			item.card.hidden = !matches;
+			if (matches) matchingCount++;
+		}
+		showsCount.textContent = `Displaying ${matchingCount} of ${showItems.length} show(s)`;
+	}
+
+	showSearchInput.addEventListener("input", updateShowSearch);
+
+	function updateEpisodeSearch() {
+		let matchingCount = 0;
+		for (const {episode, card, summary} of currentEpisodeItems) {
+			const matches = matchesEpisodeSearch(
+				episode.name,
+				summary,
+				episodeSearchInput.value,
+			);
+			card.hidden = !matches;
+			if (matches) matchingCount++;
+		}
+		episodesCount.textContent = `Displaying ${matchingCount} of ${currentEpisodeItems.length} episode(s)`;
+	}
+
+	episodeSearchInput.addEventListener("input", updateEpisodeSearch);
+
+	episodeSelect.addEventListener("change", () => {
+		const selected = currentEpisodeItems.find(
+			({episode}) => String(episode.id) === episodeSelect.value,
+		);
+		if (!selected) return;
+		episodeSearchInput.value = "";
+		updateEpisodeSearch();
+		selected.card.scrollIntoView();
+		episodeSelect.value = "";
+	});
+
+	function showShowsListing() {
+		episodesView.hidden = true;
+		showsView.hidden = false;
+		updateShowSearch();
+	}
+
+	backLink.addEventListener("click", showShowsListing);
+
+	async function openShowEpisodes(show) {
+		const requestId = ++activeRequestId;
+		showsView.hidden = true;
+		episodesView.hidden = false;
+
+		episodesTitle.textContent = `${show.name} — Episodes`;
+		episodeSearchInput.value = "";
+		episodeSelect.replaceChildren(defaultEpisodeOption);
+		episodeSelect.value = "";
+		episodesList.replaceChildren();
+		currentEpisodeItems = [];
+		episodesCount.textContent = "";
+		renderStatusMessage(episodesStatusRoot, "Loading episodes, please wait...");
+
+		try {
+			const episodes = await fetchJson(`${SHOWS_URL}/${show.id}/episodes`);
+			if (requestId !== activeRequestId) return;
+
+			episodesStatusRoot.replaceChildren();
+			currentEpisodeItems = episodes.map((episode) => {
+				const card = createEpisodeCard(episode);
+				const option = document.createElement("option");
+				option.value = String(episode.id);
+				option.textContent = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
+				episodeSelect.append(option);
+				episodesList.append(card);
+				return {
+					episode,
+					card,
+					summary: episode.summary ? getPlainSummary(episode.summary) : "",
+				};
+			});
+
+			updateEpisodeSearch();
+		} catch (error) {
+			if (requestId !== activeRequestId) return;
+			renderStatusMessage(
+				episodesStatusRoot,
+				"Episodes could not be loaded. Please try again later.",
+				true,
+			);
+		}
+	}
+	renderStatusMessage(showsStatusRoot, "Loading shows, please wait...");
+
+	try {
+		const shows = await fetchJson(SHOWS_URL);
+		shows.sort((a, b) =>
+			a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
+		);
+
+		showsStatusRoot.replaceChildren();
+		showsGrid.replaceChildren();
+
+		showItems = shows.map((show) => {
+			const plainSummary = getPlainSummary(show.summary);
+			const card = createShowCard(show, plainSummary, openShowEpisodes);
+			showsGrid.append(card);
+			return {
+				show,
+				card,
+				name: show.name || "",
+				genresText: Array.isArray(show.genres) ? show.genres.join(" ") : "",
+				summary: plainSummary,
+			};
+		});
+
+		updateShowSearch();
+	} catch (error) {
+		renderStatusMessage(
+			showsStatusRoot,
+			"Shows could not be loaded. Please reload the page to try again.",
+			true,
+		);
+	}
+}
+
+window.onload = setup;
