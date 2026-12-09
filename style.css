@@ -162,3 +162,31 @@ header input[type="search"],
 	font-weight: 600;
 	color: #334155;
 }
+
+.show-card img,
+.episode-card img {
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	border-radius: 4px;
+	margin-bottom: 0.75rem;
+	object-fit: cover;
+}
+
+.show-summary,
+.episode-summary {
+	margin: 0 0 0.75rem;
+	font-size: 0.95rem;
+	color: #334155;
+	overflow-wrap: anywhere;
+}
+
+.show-meta {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.25rem 0.75rem;
+	margin: auto 0 0;
+	padding-top: 0.75rem;
+	border-top: 1px solid #e2e8f0;
+	font-size: 0.875rem;
+}
