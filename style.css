@@ -22,3 +22,23 @@ body {
 [hidden] {
 	display: none !important;
 }
+
+#root {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 1rem;
+}
+
+header {
+	margin-bottom: 1.25rem;
+	border-bottom: 2px solid #d9e1e8;
+	padding-bottom: 1rem;
+}
+
+header h1 {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+	line-height: 1.25;
+	color: #0f172a;
+	overflow-wrap: anywhere;
+}
