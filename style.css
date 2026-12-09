@@ -138,3 +138,27 @@ header input[type="search"],
 	color: #0f172a;
 	overflow-wrap: anywhere;
 }
+
+.show-title-button {
+	padding: 0.15rem 0;
+	font: inherit;
+	font-weight: 700;
+	color: #1d4ed8;
+	background: none;
+	border: none;
+	text-align: left;
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.show-title-button:hover {
+	color: #1e40af;
+}
+
+.episode-meta {
+	margin: 0 0 0.75rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #334155;
+}
