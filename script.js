@@ -15,3 +15,16 @@ function fetchJson(url) {
 	}
 	return requests.get(url);
 }
+
+function renderStatusMessage(rootElem, message, isError = false) {
+	rootElem.replaceChildren();
+
+	const status = document.createElement("p");
+	status.className = isError
+		? "status-message error-message"
+		: "status-message loading-message";
+	status.setAttribute("role", isError ? "alert" : "status");
+	status.textContent = message;
+
+	rootElem.append(status);
+}
