@@ -52,3 +52,13 @@ function matchesEpisodeSearch(name, summary, searchTerm) {
 		summary.toLowerCase().includes(search)
 	);
 }
+
+function matchesShowSearch(showItem, searchTerm) {
+	const search = searchTerm.trim().toLowerCase();
+	if (!search) return true;
+	return (
+		showItem.name.toLowerCase().includes(search) ||
+		showItem.genresText.toLowerCase().includes(search) ||
+		showItem.summary.toLowerCase().includes(search)
+	);
+}
