@@ -239,3 +239,50 @@ header input[type="search"],
 	outline: 3px solid #1d4ed8;
 	outline-offset: 2px;
 }
+
+/* Tablet and up */
+@media (min-width: 640px) {
+	#root {
+		padding: 1.5rem;
+	}
+
+	header {
+		margin-bottom: 1.5rem;
+	}
+
+	header label {
+		max-width: 360px;
+	}
+
+	.episode-controls {
+		flex-direction: row;
+		align-items: flex-end;
+		gap: 1rem;
+	}
+
+	.episode-controls label {
+		flex: 1 1 240px;
+		max-width: 320px;
+	}
+
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+
+	.show-card,
+	.episode-card {
+		padding: 1rem;
+	}
+}
+
+/* Desktop and up */
+@media (min-width: 1024px) {
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	}
+}
