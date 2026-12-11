@@ -254,6 +254,7 @@ async function setup() {
 	let showItems = [];
 	let currentEpisodeItems = [];
 	let activeRequestId = 0;
+
 	function updateShowSearch() {
 		let matchingCount = 0;
 		for (const item of showItems) {
@@ -289,7 +290,7 @@ async function setup() {
 		if (!selected) return;
 		episodeSearchInput.value = "";
 		updateEpisodeSearch();
-		selected.card.scrollIntoView();
+		selected.card.scrollIntoView({behavior: "smooth", block: "nearest"});
 		episodeSelect.value = "";
 	});
 
@@ -297,6 +298,7 @@ async function setup() {
 		episodesView.hidden = true;
 		showsView.hidden = false;
 		updateShowSearch();
+		window.scrollTo({top: 0, behavior: "smooth"});
 	}
 
 	backLink.addEventListener("click", showShowsListing);
@@ -305,6 +307,7 @@ async function setup() {
 		const requestId = ++activeRequestId;
 		showsView.hidden = true;
 		episodesView.hidden = false;
+		window.scrollTo({top: 0, behavior: "smooth"});
 
 		episodesTitle.textContent = `${show.name} — Episodes`;
 		episodeSearchInput.value = "";
@@ -344,6 +347,7 @@ async function setup() {
 			);
 		}
 	}
+
 	renderStatusMessage(showsStatusRoot, "Loading shows, please wait...");
 
 	try {
