@@ -24,9 +24,10 @@ body {
 }
 
 #root {
+	width: 100%;
 	max-width: 1200px;
 	margin: 0 auto;
-	padding: 1rem;
+	padding: 0.85rem;
 }
 
 header {
@@ -37,7 +38,7 @@ header {
 
 header h1 {
 	margin: 0 0 0.5rem;
-	font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+	font-size: clamp(1.3rem, 3vw, 1.85rem);
 	line-height: 1.25;
 	color: #0f172a;
 	overflow-wrap: anywhere;
@@ -47,12 +48,15 @@ header p {
 	margin: 0;
 	color: #475569;
 	font-weight: 500;
+	font-size: clamp(0.9rem, 1.8vw, 1rem);
 }
 
 .back-to-shows-link {
 	display: inline-flex;
 	align-items: center;
+	justify-content: center;
 	min-height: 44px;
+	width: 100%;
 	margin-bottom: 0.75rem;
 	padding: 0.5rem 0.85rem;
 	font: inherit;
@@ -88,8 +92,10 @@ header label,
 	flex-direction: column;
 	gap: 0.3rem;
 	width: 100%;
+	min-width: 0;
 	margin-bottom: 0.75rem;
 	font-weight: 500;
+	font-size: 0.95rem;
 	color: #334155;
 }
 
@@ -101,9 +107,12 @@ header input[type="search"],
 .episode-controls input,
 .episode-controls select {
 	width: 100%;
+	max-width: 100%;
+	min-width: 0;
 	min-height: 44px;
 	padding: 0.5rem 0.65rem;
 	font: inherit;
+	font-size: 1rem;
 	color: #0f172a;
 	background-color: #ffffff;
 	border: 1px solid #cbd5e1;
@@ -114,7 +123,7 @@ header input[type="search"],
 .episodes-list,
 .episodes-grid {
 	display: grid;
-	grid-template-columns: 1fr;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1rem;
 }
 
@@ -133,14 +142,14 @@ header input[type="search"],
 .show-card h2,
 .episode-card h2 {
 	margin: 0 0 0.5rem;
-	font-size: 1.1rem;
+	font-size: clamp(1.05rem, 2vw, 1.15rem);
 	line-height: 1.3;
 	color: #0f172a;
 	overflow-wrap: anywhere;
 }
 
 .show-title-button {
-	padding: 0.15rem 0;
+	padding: 0.2rem 0;
 	font: inherit;
 	font-weight: 700;
 	color: #1d4ed8;
@@ -150,6 +159,7 @@ header input[type="search"],
 	cursor: pointer;
 	text-decoration: underline;
 	text-underline-offset: 2px;
+	overflow-wrap: anywhere;
 }
 
 .show-title-button:hover {
@@ -165,6 +175,7 @@ header input[type="search"],
 
 .show-card img,
 .episode-card img {
+	display: block;
 	width: 100%;
 	max-width: 100%;
 	height: auto;
@@ -183,7 +194,7 @@ header input[type="search"],
 
 .show-meta {
 	display: grid;
-	grid-template-columns: auto 1fr;
+	grid-template-columns: auto minmax(0, 1fr);
 	gap: 0.25rem 0.75rem;
 	margin: auto 0 0;
 	padding-top: 0.75rem;
@@ -208,6 +219,7 @@ header input[type="search"],
 	background-color: #ffffff;
 	border: 1px solid #d9e1e8;
 	color: #334155;
+	overflow-wrap: anywhere;
 }
 
 .error-message {
@@ -224,12 +236,13 @@ header input[type="search"],
 	text-align: center;
 	font-size: 0.9rem;
 	color: #475569;
+	overflow-wrap: anywhere;
 }
 
 .attribution-footer a,
 .site-footer a {
 	display: inline-block;
-	padding: 0.15rem 0;
+	padding: 0.25rem 0;
 	color: #1d4ed8;
 	text-decoration: underline;
 }
@@ -250,6 +263,10 @@ header input[type="search"],
 		margin-bottom: 1.5rem;
 	}
 
+	.back-to-shows-link {
+		width: auto;
+	}
+
 	header label {
 		max-width: 360px;
 	}
@@ -257,6 +274,7 @@ header input[type="search"],
 	.episode-controls {
 		flex-direction: row;
 		align-items: flex-end;
+		flex-wrap: wrap;
 		gap: 1rem;
 	}
 
@@ -284,5 +302,17 @@ header input[type="search"],
 	.episodes-list,
 	.episodes-grid {
 		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	}
+}
+
+/* Narrow / small mobile screens */
+@media (max-width: 380px) {
+	.show-meta {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.15rem;
+	}
+
+	.show-meta dd {
+		margin-bottom: 0.4rem;
 	}
 }
